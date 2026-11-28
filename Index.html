@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magic Wand Spell Caster</title>
+  <style>
+    body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 40px 20px; }
+    button { font-size: 1.4rem; padding: 20px 30px; border-radius: 12px; border: none; background: #6200ea; color: white; cursor: pointer; }
+    button:active { background: #3700b3; }
+    .box { margin-top: 30px; padding: 20px; background: #1e1e1e; border-radius: 10px; font-size: 1.2rem; }
+    .code { font-size: 2rem; font-weight: bold; color: #03dac6; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <h1>Wand Voice Tester</h1>
+  <button id="castBtn">Tap & Speak Spell</button>
+
+  <div class="box">
+    <div id="status">Status: Idle</div>
+    <p id="heard">Heard: ...</p>
+    <div class="code" id="bleCode">BLE Code: None</div>
+  </div>
+
+  <script>
+    const spellMap = {
+      "lumos": "1",
+      "lumo": "1",
+      "nox": "0",
+      "knocks": "0",
+      "expelliarmus": "2",
+      "wingardium": "3",
+      "leviosa": "3",
+      "expecto": "4",
+      "patronum": "4",
+      "incendio": "5",
+      "aguamenti": "6",
+      "alohomora": "7",
+      "stupefy": "8",
+      "protego": "9",
+      "accio": "A",
+      "action": "A",
+      "reducto": "B",
+      "obliviate": "C",
+      "riddikulus": "D",
+      "ridiculous": "D",
+      "lumos maxima": "E"
+    };
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    const btn = document.getElementById('castBtn');
+    const statusEl = document.getElementById('status');
+    const heardEl = document.getElementById('heard');
+    const bleCodeEl = document.getElementById('bleCode');
+
+    if (!SpeechRecognition) {
+      statusEl.textContent = "Error: Browser does not support Speech API. Use Chrome or Safari.";
+    } else {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      btn.onclick = () => {
+        try {
+          recognition.start();
+          statusEl.textContent = "Status: Listening... Speak now!";
+        } catch (e) {
+          recognition.stop();
+          statusEl.textContent = "Status: Resetting mic, tap again.";
+        }
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript.toLowerCase().trim();
+        heardEl.textContent = `Heard: "${transcript}"`;
+        statusEl.textContent = "Status: Done";
+
+        let matchedCode = "Unknown Spell";
+        for (const [spell, code] of Object.entries(spellMap)) {
+          if (transcript.includes(spell)) {
+            matchedCode = code;
+            break;
+          }
+        }
+        bleCodeEl.textContent = `BLE Code: ${matchedCode}`;
+      };
+
+      recognition.onspeechend = () => {
+        recognition.stop();
+        statusEl.textContent = "Status: Processing...";
+      };
+
+      recognition.onerror = (event) => {
+        statusEl.textContent = `Error: ${event.error} (Make sure URL starts with https:// and Mic is allowed)`;
+      };
+    }
+  </script>
+</body>
+</html>
